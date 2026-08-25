@@ -629,6 +629,68 @@ async function startServer() {
     });
   });
 
+  // Send WhatsApp Ticket / Notification to Guest, Admin, or Custom Phone Number
+  app.post('/api/guests/:id/send-whatsapp', async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { targetPhone, messageType, customMessage } = req.body;
+
+    const guest = guests.find(g => g.id === id || g.ticketCode.toLowerCase() === id.toLowerCase());
+    if (!guest) {
+      return res.status(404).json({ success: false, message: 'Data tamu tidak ditemukan' });
+    }
+
+    let phone = targetPhone || guest.phone;
+    let messageToSend = '';
+
+    if (customMessage) {
+      messageToSend = customMessage;
+    } else if (messageType === 'admin') {
+      phone = settings.adminPhone || targetPhone || guest.phone;
+      messageToSend = fillTemplate(settings.adminTemplate, guest, settings);
+    } else if (messageType === 'status') {
+      messageToSend = fillTemplate(settings.statusUpdateTemplate, guest, settings);
+    } else {
+      // Default: guest ticket invitation confirmation
+      messageToSend = fillTemplate(settings.guestTemplate, guest, settings);
+    }
+
+    if (!phone) {
+      return res.status(400).json({ success: false, message: 'Nomor WhatsApp tujuan tidak valid' });
+    }
+
+    const waRes = await sendFonnteWhatsApp(phone, messageToSend);
+
+    waLogs.unshift({
+      id: `walog-${Date.now()}-direct`,
+      timestamp: new Date().toISOString(),
+      target: phone,
+      type: messageType === 'admin' ? 'admin_notification' : 'guest_confirmation',
+      message: `Kirim WhatsApp (${guest.ticketCode}) ke ${phone}: ${messageToSend.substring(0, 70)}...`,
+      status: waRes.success ? (waRes.mode === 'simulated' ? 'simulated' : 'success') : 'failed',
+      responseDetail: waRes.success ? (waRes.mode === 'simulated' ? 'Terkirim via Simulasi Fonnte' : 'Terkirim via Fonnte Gateway') : waRes.error
+    });
+
+    if (waRes.success) {
+      guest.waNotificationSent = true;
+      guest.waNotificationStatus = waRes.mode === 'simulated' ? 'simulated' : 'sent';
+      res.json({
+        success: true,
+        mode: waRes.mode,
+        targetPhone: phone,
+        message: waRes.mode === 'simulated'
+          ? `Notifikasi WhatsApp ke ${phone} berhasil diproses dalam Mode Simulasi!`
+          : `Notifikasi WhatsApp berhasil dikirim ke ${phone} via Fonnte!`,
+        data: waRes.data
+      });
+    } else {
+      res.status(400).json({
+        success: false,
+        mode: waRes.mode,
+        message: waRes.error || 'Gagal mengirim notifikasi WhatsApp'
+      });
+    }
+  });
+
   // Quick Checkout by QR Code / Ticket Code
   app.post('/api/guests/checkout-by-ticket', (req: Request, res: Response) => {
     const { ticketCode } = req.body;

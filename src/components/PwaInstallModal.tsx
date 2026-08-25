@@ -272,21 +272,36 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({
             </div>
           )}
 
-          {/* Copy URL Box */}
-          <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
-            <input
-              type="text"
-              readOnly
-              value={typeof window !== 'undefined' ? window.location.origin : ''}
-              className="w-full px-3 py-1.5 text-xs bg-slate-100 rounded-lg border border-slate-200 text-slate-600 font-mono"
-            />
-            <button
-              onClick={handleCopyLink}
-              className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? 'Tersalin' : 'Salin Link'}
-            </button>
+          {/* Copy URL & WhatsApp Share Box */}
+          <div className="space-y-3 pt-3 border-t border-slate-200">
+            <div className="text-xs font-bold text-slate-800 flex items-center justify-between">
+              <span>Bagikan & Hubungkan ke WhatsApp:</span>
+              <button
+                onClick={() => {
+                  const shareText = `*Buku Tamu Digital Pesantren*\nSilakan buka atau pasang (install) aplikasi buku tamu digital ini di HP Anda untuk registrasi kunjungan santri & tamu resmi:\n${window.location.origin}`;
+                  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+                }}
+                className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Bagikan ke Grup / Kontak WA</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                readOnly
+                value={typeof window !== 'undefined' ? window.location.origin : ''}
+                className="w-full px-3 py-1.5 text-xs bg-slate-100 rounded-lg border border-slate-200 text-slate-600 font-mono"
+              />
+              <button
+                onClick={handleCopyLink}
+                className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Tersalin' : 'Salin Link'}
+              </button>
+            </div>
           </div>
         </div>
 

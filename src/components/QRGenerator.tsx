@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
-import { QrCode, Printer, Download, Sparkles, Copy, Check, Shield, MapPin, Smartphone } from 'lucide-react';
+import { QrCode, Printer, Download, Sparkles, Copy, Check, Shield, MapPin, Smartphone, Share2 } from 'lucide-react';
 import { PesantrenSettings } from '../types';
 
 interface Props {
@@ -229,15 +229,26 @@ export const QRGenerator: React.FC<Props> = ({ settings }) => {
 
         <div className="flex flex-wrap gap-2.5">
           <button
+            onClick={() => {
+              const shareText = `*POSTER QR KUNJUNGAN BUKU TAMU*\n*${settings.name}*\n\nLokasi: *${locationLabel}*\n\nSilakan scan QR code atau buka tautan di bawah ini untuk mengisi formulir buku tamu dan check-in kunjungan pesantren:\n${targetUrl}`;
+              window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+            }}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold transition-all shadow-xs cursor-pointer"
+            title="Kirim ke WhatsApp"
+          >
+            <Share2 className="w-4 h-4 text-emerald-200" />
+            Kirim ke WhatsApp
+          </button>
+          <button
             onClick={handlePrintStandee}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-xs cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            Cetak Standee (A4 / A5)
+            Cetak Standee
           </button>
           <button
             onClick={handleDownloadQR}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4 text-emerald-700" />
             Download Gambar QR
