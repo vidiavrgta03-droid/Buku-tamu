@@ -1,0 +1,11 @@
+{
+  "name": "Buku Tamu Digital Pesantren",
+  "description": "Sistem Buku Tamu Digital Pesantren dengan Form Registrasi Tamu, Notifikasi WhatsApp Otomatis via Fonnte API, dan Dashboard Admin Real-Time.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
+
